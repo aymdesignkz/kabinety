@@ -342,9 +342,35 @@ details.adv .block:first-of-type{padding-top:4px}
     </div>
     <textarea id="cpbox" readonly hidden aria-label="Итог для копирования"></textarea>
   </div>
-  <p class="copy">© Асель Ибраева, г. Астана, 2026. Все права защищены.</p>
+  <p class="copy">© Асель Ибраева, г. Астана, 2026. Все права защищены.<span id="stat-note" hidden><br>Сайт использует Яндекс Метрику (файлы cookie), чтобы считать посещения и понимать, какие функции нужны. Названия кабинетов и сам расчёт в статистику не передаются, только тип школы и примерный размер.</span></p>
 </main>
 
+<script>
+/* ===== Яндекс Метрика =====
+   Впишите номер счётчика вместо 0, например: const YM_ID = 12345678;
+   Пока стоит 0, ничего не загружается и не отправляется. */
+const YM_ID = 115273678;
+const statOn = YM_ID > 0 && !window.claude && /^https?:$/.test(location.protocol);
+if (statOn){
+  window.ym = window.ym || function(){ (window.ym.a = window.ym.a || []).push(arguments); };
+  window.ym.l = Date.now();
+  const el = document.createElement('script');
+  el.async = true; el.src = 'https://mc.yandex.ru/metrika/tag.js';
+  document.head.appendChild(el);
+  /* Вебвизор выключен: действия посетителей на видео не записываются */
+  window.ym(YM_ID, 'init', {clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: false});
+  document.getElementById('stat-note').hidden = false;
+}
+let statCtx = () => ({});
+const statSent = new Set();
+/* goal(имя, доп. данные, один раз за открытие страницы). Сбой статистики не мешает расчёту. */
+function goal(name, extra, once){
+  if (!statOn || (once && statSent.has(name))) return;
+  statSent.add(name);
+  try { window.ym(YM_ID, 'reachGoal', name, Object.assign(statCtx(), extra)); } catch(e){}
+}
+function goalTaken(name){ goal(name); goal('result_taken', {}, true); }
+</script>
 <script>
 const COPY = '© Асель Ибраева, г. Астана, 2026. Все права защищены.';
 /*DATA-BEGIN*/
@@ -1557,6 +1583,20 @@ shareEl.addEventListener('change', () => { S.share = +shareEl.value; replan(); }
 syncCtl();
 capEl.addEventListener('change', () => { S.cap = clampCap(capEl.value); replan(); });
 
+/* ---------- статистика ---------- */
+const sizeBand = n => n <= 300 ? 'до 300' : n <= 600 ? '301–600' : n <= 900 ? '601–900' : n <= 1200 ? '901–1200' : n <= 1500 ? '1201–1500' : n <= 2000 ? '1501–2000' : 'более 2000';
+statCtx = () => ({'Тип школы': P.name, 'Размер школы': sizeBand(S.size)});
+let statT;
+for (const ev of ['input', 'change']) document.querySelector('main').addEventListener(ev, e => {
+  if (!e.isTrusted) return;
+  goal('calc_start', {}, true);
+  if (e.target === sizeEl){
+    clearTimeout(statT);
+    statT = setTimeout(() => { if (parseInt(sizeEl.value, 10) >= 11) goal('size_set', {}, true); }, 1500);
+  }
+});
+$$('.tab').forEach(b => b.addEventListener('click', () => goal('tab_view', {'Раздел': b.firstChild.textContent.replace(/^\d+\.\s*/, '').trim()})));
+
 /* ---------- copy ---------- */
 function summaryText(){
   const norm = Math.max(1, parseFloat(S.norm) || 36), cap = Math.max(1, parseFloat(S.cap) || 25);
@@ -1597,6 +1637,7 @@ $('#copy').addEventListener('click', async () => {
     await navigator.clipboard.writeText(txt);
     box.hidden = true;
     btn.textContent = 'Скопировано';
+    goalTaken('copy_text');
     setTimeout(() => { btn.textContent = 'Скопировать итог'; }, 1800);
   } catch(err){
     box.hidden = false; box.value = txt; box.focus(); box.select();
@@ -1668,6 +1709,7 @@ $('#mkrep').addEventListener('click', () => {
   repEl.hidden = false; repEl.scrollTop = 0;
   document.body.style.overflow = 'hidden';
   $('#rep-x').focus();
+  goal('report_open');
 });
 function closeRep(){ repEl.hidden = true; document.body.style.overflow = ''; $('#mkrep').focus(); }
 $('#rep-x').addEventListener('click', closeRep);
@@ -1681,6 +1723,7 @@ $('#rep-dl').addEventListener('click', async () => {
       const lnk = document.createElement('a'); lnk.href = url; lnk.download = 'raschet-kabinetov.html';
       document.body.appendChild(lnk); lnk.click(); lnk.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
       note.textContent = 'Отчёт сохранён в формате HTML.';
+      goalTaken('export_html');
       return;
     }
     const dl = claude.use ? await claude.use('downloads') : null;
@@ -1775,14 +1818,16 @@ $('#rep-pdf').addEventListener('click', async () => {
       await dl.save({filename: 'raschet-kabinetov.pdf', data: blob});
     }
     note.textContent = 'PDF сохранён.';
+    goalTaken('export_pdf');
   } catch(err){
+    goal('export_error');
     note.textContent = (err && err.code === 'declined') ? 'Сохранение отменено.'
       : 'PDF здесь сформировать не получилось (' + ((err && (err.code || err.message)) || 'неизвестная ошибка') + '). Скачайте HTML или нажмите «Скопировать текст».';
   } finally { btn.disabled = false; }
 });
 $('#rep-cp').addEventListener('click', async () => {
   const txt = summaryText(), note = $('#rep-note'), box = $('#cpbox');
-  try { await navigator.clipboard.writeText(txt); box.hidden = true; note.textContent = 'Текст отчёта скопирован.'; }
+  try { await navigator.clipboard.writeText(txt); box.hidden = true; note.textContent = 'Текст отчёта скопирован.'; goalTaken('copy_text'); }
   catch(err){ closeRep(); box.hidden = false; box.value = txt; box.focus(); box.select(); }
 });
 
