@@ -269,6 +269,7 @@ details.adv .block:first-of-type{padding-top:4px}
 .rsheet tr.stg td,.rsheet tfoot td,.rsheet tr.hr td{font-weight:600;background:#f4f6fa}
 .rsheet .sb{font-size:11px;color:#8a5200;margin-left:6px;font-weight:400}
 .rsheet td.n{font-weight:700}
+.rsheet svg{max-width:100%;height:auto}
 .rsheet ul{margin:4px 0 0;padding-left:18px}
 .rsheet tr.gh td{background:#e3e9f3;font-weight:600;text-align:left}.rsheet tr.gh td:last-child{text-align:right}.rsheet tr.tt td{font-weight:700;background:#f4f6fa}.rsheet td.nt{text-align:left;font-size:11.5px;color:#444}
 @media (max-width:720px){
@@ -279,6 +280,19 @@ details.adv .block:first-of-type{padding-top:4px}
   .tot b{font-size:1.6rem}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.flh{font-size:1rem;margin:18px 0 8px}.flh span,.rcard h3 span{font-weight:400;color:var(--muted);font-size:14px;margin-left:8px}
+#bl-body .scroll svg{display:block;min-width:760px;width:100%;height:auto}
+.chk-l{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.chk-l li{display:grid;grid-template-columns:6.4rem minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line-soft)}
+.chk-l li>b{font-size:13px;font-weight:600;color:var(--muted)}.chk-l li.ok>b{color:#23804f}.chk-l li.bad>b{color:var(--warn)}
+:root[data-theme="dark"] .chk-l li.ok>b{color:#6fcf9b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chk-l li.ok>b{color:#6fcf9b}}
+.chk-l small,.rcard small{display:block;font-size:13px;color:var(--muted)}
+.rcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:14px;margin-top:12px}
+.rcard{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:14px;min-width:0}
+.rcard h3{margin:0 0 10px;font-size:1rem}.rsv svg{display:block;width:100%;height:auto;max-height:300px;border-radius:4px}
+.rcard dl{display:grid;grid-template-columns:minmax(0,7rem) minmax(0,1fr);gap:8px 10px;margin:12px 0 0;font-size:14px}.rcard dt{color:var(--muted)}.rcard dd{margin:0}
+.bt td .sb{display:block;margin:3px 0 0;padding:0;background:none;color:var(--muted);white-space:normal}
 </style>
 
 <div class="bar"><div class="wrap">
@@ -329,6 +343,7 @@ details.adv .block:first-of-type{padding-top:4px}
       <button class="tab" role="tab" type="button" data-tab="area" id="tab-area">4. Площади помещений <span class="tn" id="tabn-area">0</span></button>
       <button class="tab" role="tab" type="button" data-tab="wc" id="tab-wc">5. Санузлы <span class="tn" id="tabn-wc">0</span></button>
       <button class="tab" role="tab" type="button" data-tab="flow" id="tab-flow">6. Схема потоков <span class="tn" id="tabn-flow"></span></button>
+      <button class="tab" role="tab" type="button" data-tab="block" id="tab-block">7. Принципиальные схемы блокировки <span class="tn" id="tabn-block"></span></button>
     </div>
     <div id="panel" role="tabpanel"></div>
     <div id="rep" hidden role="dialog" aria-label="Отчёт">
@@ -342,35 +357,9 @@ details.adv .block:first-of-type{padding-top:4px}
     </div>
     <textarea id="cpbox" readonly hidden aria-label="Итог для копирования"></textarea>
   </div>
-  <p class="copy">© Асель Ибраева, г. Астана, 2026. Все права защищены.<span id="stat-note" hidden><br>Сайт использует Яндекс Метрику (файлы cookie), чтобы считать посещения и понимать, какие функции нужны. Названия кабинетов и сам расчёт в статистику не передаются, только тип школы и примерный размер.</span></p>
+  <p class="copy">© Асель Ибраева, г. Астана, 2026. Все права защищены.</p>
 </main>
 
-<script>
-/* ===== Яндекс Метрика =====
-   Впишите номер счётчика вместо 0, например: const YM_ID = 12345678;
-   Пока стоит 0, ничего не загружается и не отправляется. */
-const YM_ID = 115273678;
-const statOn = YM_ID > 0 && !window.claude && /^https?:$/.test(location.protocol);
-if (statOn){
-  window.ym = window.ym || function(){ (window.ym.a = window.ym.a || []).push(arguments); };
-  window.ym.l = Date.now();
-  const el = document.createElement('script');
-  el.async = true; el.src = 'https://mc.yandex.ru/metrika/tag.js';
-  document.head.appendChild(el);
-  /* Вебвизор выключен: действия посетителей на видео не записываются */
-  window.ym(YM_ID, 'init', {clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: false});
-  document.getElementById('stat-note').hidden = false;
-}
-let statCtx = () => ({});
-const statSent = new Set();
-/* goal(имя, доп. данные, один раз за открытие страницы). Сбой статистики не мешает расчёту. */
-function goal(name, extra, once){
-  if (!statOn || (once && statSent.has(name))) return;
-  statSent.add(name);
-  try { window.ym(YM_ID, 'reachGoal', name, Object.assign(statCtx(), extra)); } catch(e){}
-}
-function goalTaken(name){ goal(name); goal('result_taken', {}, true); }
-</script>
 <script>
 const COPY = '© Асель Ибраева, г. Астана, 2026. Все права защищены.';
 /*DATA-BEGIN*/
@@ -692,7 +681,8 @@ function calcStage(st, norm, cap, prep, extra){
 const CANTEEN = [["Помещения приема пищи, раздаточные и умывальные", "Обеденный зал*", "80", "120", "140"], ["Помещения приема пищи, раздаточные и умывальные", "Раздаточная при обеденном зале", "-", "15", "15"], ["Помещения приема пищи, раздаточные и умывальные", "Умывальные", "10", "10", "15"], ["Производственные помещения", "Цех первичной обработки овощей (заготовочный) +", "-", "8", "12"], ["Производственные помещения", "Доготовочный цех овощных полуфабрикатов* +", "8", "8", "12"], ["Производственные помещения", "Доготовочный цех мясных и рыбных полуфабрикатов* +", "10", "18", "20"], ["Производственные помещения", "Горячий цех* +", "30", "45", "60"], ["Производственные помещения", "Цех мучных, кулинарных и булочных изделий (п/ф) +", "-", "7", "12"], ["Производственные помещения", "Холодный цех* +", "10", "10", "15"], ["Производственные помещения", "Помещение обработки яиц +", "-", "-", "4"], ["Моечные", "Моечная оборотной (полуфабрикатной) тары* +", "4", "4", "4"], ["Моечные", "Моечная столовой посуды* +", "18", "30", "30"], ["Моечные", "Моечная кухонной посуды* +", "6", "8", "10"], ["Комплекс складских и загрузочных помещений", "Разгрузочная платформа", "4", "6", "6"], ["Комплекс складских и загрузочных помещений", "Загрузочная платформа*", "8", "8", "10"], ["Комплекс складских и загрузочных помещений", "Помещение для хранения тары", "-", "4", "6"], ["Комплекс складских и загрузочных помещений", "Кладовая сухих продуктов*", "8", "10", "12"], ["Комплекс складских и загрузочных помещений", "Овощная кладовая (неохлаждаемая) *", "8", "13", "15"], ["Комплекс складских и загрузочных помещений", "Охлаждаемая камера для мясных и рыбных полуфабрикатов (среднетемпературная)*", "6", "6", "6"], ["Комплекс складских и загрузочных помещений", "Охлаждаемая камера для замороженных полуфабрикатов (низкотемпературная)*", "6", "6", "6"], ["Комплекс складских и загрузочных помещений", "Охлаждаемая камера овощных полуфабрикатов*", "-", "6", "6"], ["Комплекс складских и загрузочных помещений", "Охлаждаемая камера (среднетемпературная) для молочно-жировых и гастрономических продуктов", "6", "6", "10"], ["Комплекс складских и загрузочных помещений", "Помещение для хранения и резки хлеба", "-", "6", "8"], ["Комплекс складских и загрузочных помещений", "Инвентарная кладовая", "4", "4", "6"], ["Подсобные помещения", "Охлаждаемая камера для пищевых отходов с помещением для обработки баков или помещением для хранения пищевых отходов (с холодильным шкафом и ванной для обработки баков)* +", "8", "8", "8"], ["Подсобные помещения", "Комната уборочного инвентаря и приготовление дезосредств", "1", "2", "2"], ["Помещение для персонала", "Гардеробная персонала, душевая, уборная* +", "13", "18", "18"], ["Помещение для персонала", "Кабинет зав. производством (столовой)*", "7", "7", "7"], ["Примечания\n1. Под знаком « * » - отмечены минимально необходимые помещения;\n2. Под знаком « + » - помещения с обязательной подводкой холодной и горячей воды.", "Примечания\n1. Под знаком « * » - отмечены минимально необходимые помещения;\n2. Под знаком « + » - помещения с обязательной подводкой холодной и горячей воды.", "Примечания\n1. Под знаком « * » - отмечены минимально необходимые помещения;\n2. Под знаком « + » - помещения с обязательной подводкой холодной и горячей воды.", "Примечания\n1. Под знаком « * » - отмечены минимально необходимые помещения;\n2. Под знаком « + » - помещения с обязательной подводкой холодной и горячей воды.", "Примечания\n1. Под знаком « * » - отмечены минимально необходимые помещения;\n2. Под знаком « + » - помещения с обязательной подводкой холодной и горячей воды."]];
 const ZH = [[300, 5054.148], [600, 7384.212], [900, 8838.875], [1200, 11334.5]];
 const WC_DEF = {girls: 50, med: true, g1: 3, g24: 6};
-const AR_DEF = {rec: 1, vest: 0.3, ward: 0.15, hall: true, hallPct: 20, hallK: 0.8, canteen: true, lib: 0, sub: 13, pc: 4, esc: 2, dinePct: 50, sleep: true};
+const AR_DEF = {rec: 1, vest: 0.3, ward: 0.15, hall: true, hallPct: 20, hallK: 0.8, canteen: true, lib: 0, sub: 13, pc: 4, esc: 2, dinePct: 50, sleep0: true, sleep1: true};
+const slName = A => A.sleep0 && A.sleep1 ? 'для 0 и 1 классов' : A.sleep0 ? 'для 0 классов' : 'для 1 классов';
 const stuOf = (S0, key) => { const p = parOf(S0); return p.reduce((a, o, i) => a + (GR[key].includes(P.grades[i]) ? o.stu : 0), 0) + (key === 'primary' && GR.primary.length ? Math.max(0, parseInt(S0.prep, 10) || 0) * clampCap(S0.cap) : 0); };
 const zhOf = n => {
   if (n <= ZH[0][0]) return ZH[0][1] * n / ZH[0][0];
@@ -790,7 +780,8 @@ function calcArea(S0, R, W){
   if (R.primary.homeCount > 0) add('home', 'У-КНШ', 'Классные кабинеты 1–4 классов', R.primary.homeCount, 2.5 * cap, {note: `2,5 м² × ${cap} мест`});
   if (R.primary.prep > 0) add('prep', 'У-КНШ', 'Классные кабинеты подготовительных классов (0 ступень)', R.primary.prep, 2.5 * cap, {note: `2,5 м² × ${cap} мест`});
   const c1 = parOf(S0).reduce((a, o, i) => a + (P.grades[i] === 1 && GR.primary.includes(1) ? o.c : 0), 0);
-  if (A0.sleep && R.primary.prep + c1 > 0) add('sleep', 'У-КНШ', 'Спальня-игровая для 0 и 1 классов', R.primary.prep + c1, 2.5 * cap, {note: 'п. 4.4.2.2: 2,5 м² на ученика; необходимость — по заданию на проектирование'});
+  const slN = (A0.sleep0 ? R.primary.prep : 0) + (A0.sleep1 ? c1 : 0);
+  if (slN > 0) add('sleep', 'У-КНШ', 'Спальня-игровая ' + slName(A0), slN, 2.5 * cap, {note: 'п. 4.4.2.2: 2,5 м² на ученика; необходимость — по заданию на проектирование'});
   for (const key of ['primary', 'main']){
     for (const r of R[key].rows){
       if (r.home || !(r.n > 0)) continue;
@@ -835,8 +826,6 @@ function calcArea(S0, R, W){
     add('hart', 'О-ЗЗ', 'Артистическая уборная', 1, 14, {flag: true, note: 'от 14 до 20'});
   }
   if (gyms > 0){
-    /* снарядная: нижняя граница 24 м² на каждый зал, глубина не менее 5 м */
-    add('eq', 'О-СЗ', 'Снарядная при спортивном зале', gyms, 24, {note: 'не менее 24 м² на зал (24–66), глубина не менее 5 м'});
     add('chg', 'О-СЗ', 'Раздевальные, включая уборные и душевые', gyms, 60, {note: '55–60 м² на зал'});
     add('cln', 'О-СЗ', 'Помещение уборочного инвентаря', gyms, 8, {});
   }
@@ -923,9 +912,10 @@ async function initCloud(){
   } catch(e){ cloud = null; setSync('', 'только в этом браузере'); }
 }
 function fixLengths(){
+  S.pl = Object.assign({floors: 2, wfloors: 1, by: 'dense', sub: 'prim'}, S.pl || {});
   S.prep = Math.max(0, parseInt(S.prep, 10) || 0);
   S.wc = Object.assign({}, WC_DEF, S.wc || {});
-  S.ar = Object.assign({}, AR_DEF, S.ar || {});
+  { const o = S.ar || {}; if (o.sleep !== undefined && o.sleep0 === undefined){ o.sleep0 = o.sleep1 = !!o.sleep; } delete o.sleep; S.ar = Object.assign({}, AR_DEF, o); }
   if (!S.ar.ov || typeof S.ar.ov !== 'object') S.ar.ov = {};
   if (!PROFILES[S.profile]) S.profile = 'general';
   S.cat = Math.max(0, Math.min(7, parseInt(S.cat, 10) || 0));
@@ -969,8 +959,10 @@ function fixLengths(){
 }
 fixLengths();
 
-const TABS = ['par','primary','main','area','wc','flow'];
-const activeTabs = () => (GR.primary.length ? ['par','primary','main'] : ['par','main']).concat(['area','wc','flow']);
+const TABS = ['par','primary','main','area','wc','flow','block'];
+const baseTabs = () => (GR.primary.length ? ['par','primary','main'] : ['par','main']).concat(['area','wc','flow']);
+const activeTabs = () => baseTabs().concat(GR.primary.length || GR.main.length ? ['block'] : []);
+const repTabs = () => baseTabs().concat(GR.primary.length ? ['block'] : [], GR.main.length ? ['ws'] : []);
 const fromHash = () => { const h = location.hash.replace('#',''); return activeTabs().includes(h) ? h : null; };
 S.tab = fromHash() || (activeTabs().includes(S.tab) ? S.tab : 'par');
 
@@ -1058,7 +1050,7 @@ function pgHead(tab){
     `<li><span class="lb">${tl(tk)}:</span>${groups.map(([g, rng]) =>
       `<label>${rng} <select data-act="annex" data-g="${g}" data-t="${tk}">${annexOpts(g, tk)}</select></label>`).join('')}${groups.map(([g]) => annexLine(S.annex[g][tk])).join('')}</li>`).join('')}</ul></div>`;
 }
-function pageNo(){ const a = activeTabs(); return {par: 1, primary: a.indexOf('primary') + 1, main: a.indexOf('main') + 1, wc: a.indexOf('wc') + 1, area: a.indexOf('area') + 1, flow: a.indexOf('flow') + 1}; }
+function pageNo(){ const a = repTabs(); return {par: 1, primary: a.indexOf('primary') + 1, main: a.indexOf('main') + 1, wc: a.indexOf('wc') + 1, area: a.indexOf('area') + 1, flow: a.indexOf('flow') + 1, block: a.indexOf('block') + 1, ws: a.indexOf('ws') + 1}; }
 function parHTML(){
   const inp = (f, i, g) => `<input type="number" min="0" max="12" step="1" inputmode="numeric" value="${+S[f][i] || 0}" data-act="cls" data-f="${f}" data-i="${i}" aria-label="${g} класс, ${tl(f === 'kz' ? 'kaz' : 'rus')}, классов">`;
   const row = g => { const i = P.grades.indexOf(g); return `<tr data-g="${g}"><td class="tl">${gname(g)}</td><td>${inp('kz', i, g)}</td><td>${inp('rs', i, g)}</td><td class="cn" data-pc="c:${i}"></td><td data-pc="stu:${i}"></td></tr>`; };
@@ -1093,6 +1085,7 @@ function panelHTML(key){
   if (key === 'par') return parHTML();
   if (key === 'wc') return wcHTML();
   if (key === 'flow') return flowHTML();
+  if (key === 'block') return blockHTML();
   if (key === 'area') return areaHTML();
   const st = S.stages[key];
   return `${pgHead(key)}
@@ -1144,6 +1137,7 @@ function update(){
   $('#tabn-area').textContent = nf.format(Math.round(AR.total)) + ' м²';
   if (S.tab === 'wc'){ renderWC(W); return; }
   if (S.tab === 'flow'){ renderFlow(R, W); return; }
+  if (S.tab === 'block'){ if (S.pl.sub === 'ws') renderWs(R, W, AR); else renderBlock(R, W, AR); return; }
   if (S.tab === 'area'){ renderArea(AR); return; }
   if (S.tab === 'par'){ updatePar(R); return; }
   const key = S.tab, st = S.stages[key], r = R[key];
@@ -1182,7 +1176,7 @@ function update(){
   });
 }
 
-const sleepN = () => { if (!S.ar.sleep || !GR.primary.length) return 0; const c1 = parOf(S).reduce((a, o, i) => a + (P.grades[i] === 1 && GR.primary.includes(1) ? o.c : 0), 0); return prepOf() + c1; };
+const sleepN = () => { if (!GR.primary.length) return 0; const c1 = parOf(S).reduce((a, o, i) => a + (P.grades[i] === 1 && GR.primary.includes(1) ? o.c : 0), 0); return (S.ar.sleep0 ? prepOf() : 0) + (S.ar.sleep1 ? c1 : 0); };
 const sleepOf = R => R.primary.sleep || 0;
 const prepOf = () => GR.primary.length ? Math.max(0, parseInt(S.prep, 10) || 0) : 0;
 /* ---------- вкладки «Санузлы» и «Площади помещений» ---------- */
@@ -1233,7 +1227,7 @@ function areaHTML(){
     </div>
     <div class="params">
       ${chk('hall', 'Зрительный зал')} ${num('hallPct', 'мест, % от учащихся', '1')} ${num('hallK', 'м² на место', '0.05')} ${num('esc', 'сопровождающих на класс-комплект', '1')} ${num('dinePct', 'завтракают, % начальной школы', '1')}
-      ${chk('canteen', 'Столовая')} ${chk('sleep', 'Спальня-игровая (0 и 1 классы)')}
+      ${chk('canteen', 'Столовая')} ${chk('sleep0', 'Спальня-игровая для 0 классов')} ${chk('sleep1', 'Спальня-игровая для 1 классов')}
       <label>Рабочее место в информатике <select data-act="ar-par" data-f="pc">${[[4, 'плоские мониторы — 4 м²'], [3.5, 'принятая норма — 3,5 м²'], [2.5, 'ноутбуки, планшеты — 2,5 м²'], [6, 'мониторы ЭЛТ, рядами — 6 м²']].map(([v, t]) => `<option value="${v}"${+a.pc === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       <label>Тип библиотеки <select data-act="ar-par" data-f="lib">${[[0, 'по числу учащихся'], [1, '1 — 110 м²'], [2, '2 — 120 м²'], [3, '3 — 170 м²'], [4, '4 — 240 м²']].map(([v, t]) => `<option value="${v}"${+a.lib === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       <button class="btn" type="button" data-act="ar-reset">Сбросить поправки</button>
@@ -1358,10 +1352,322 @@ function flowHTML(){
 }
 function renderFlow(R, W){ const b = $('#flow-body', panel); if (b) b.innerHTML = flowSVG(R, W); }
 
+/* ---------- вкладка «Блок начальной школы»: секции, схема по этажам, карточки, проверки ---------- */
+const BL_LET = 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯ';
+const BL_MAX1 = 3, BL_MAX24 = 6, BL_COR = 2.8, BL_COR2 = 4; /* ширина рекреации: классы с одной стороны — 2,8 м, с двух сторон — 4 м */
+const blCor = two => two ? BL_COR2 : BL_COR;
+/* габарит классного помещения: площадь не меньше 2,5 м² × мест и парты помещаются в три ряда */
+function blRoom(cap){
+  const dep = cap <= 16 ? 6 : 7, desks = Math.ceil(cap / 2), deep = Math.ceil(desks / 3);
+  const len = Math.ceil(Math.max(2.5 * cap / dep, 2.4 + deep * 1.2 + 0.5) * 10 - 1e-6) / 10;
+  return {dep, len, desks, deep, area: dep * len, need: 2.5 * cap};
+}
+function blChunk(list, max){
+  const n = Math.ceil(list.length / max), out = [];
+  for (let i = 0, p = 0; i < n; i++){ const c = Math.ceil((list.length - p) / (n - i)); out.push(list.slice(p, p + c)); p += c; }
+  return out;
+}
+function blockData(R, W, AR){
+  const cap = clampCap(S.cap), rm = blRoom(cap), pr = parOf(S), prep = prepOf(), o = S.pl;
+  const names = (g, n) => Array.from({length: n}, (_, i) => g + (BL_LET[i] || '-' + (i + 1)));
+  const prepL = names(0, prep); let young = [], by = {};
+  P.grades.forEach((g, i) => { if (!GR.primary.includes(g)) return; if (g <= 1) young = young.concat(names(g, pr[i].c)); else by[g] = names(g, pr[i].c); });
+  const older = Object.keys(by).map(g => by[g]).filter(a => a.length);
+  const rec = +S.ar.rec || 0, secs = [];
+  const addSec = (kind, list, z) => {
+    const stu = list.length * cap, sleep = kind === 'y' && (z ? S.ar.sleep0 : S.ar.sleep1);
+    const top = kind === 'y' ? list : list.slice(0, Math.ceil(list.length / 2)), bot = kind === 'y' ? (sleep ? list.map(x => 'Спальня-игровая ' + x) : []) : list.slice(top.length);
+    const realFront = top.length * rm.len, w = kind === 'o' ? BL_COR2 : Math.max(blCor(bot.length > 0), rec * stu / realFront) /* 2–4 классы: рекреация 4 м */, KS = 0.78, front = realFront * KS;
+    /* на схеме классы и спальни уменьшены (KS), чтобы санузлы были крупнее; площадь рекреации считается по реальным размерам */
+    secs.push({kind, z: !!z, list, stu, top: top.map(n => ({n, w: rm.len * KS, a: rm.area})), bot: bot.map(n => ({n, w: rm.len * KS, a: rm.area, s: sleep})), front, rw: w, ra: w * realFront, dep: rm.dep});
+  };
+  /* 0 (подготовительные) классы — отдельные секции со своими игровыми и спальнями, не смешиваются с 1 классами */
+  if (prepL.length) addSec('y', prepL, true);
+  blChunk(young, BL_MAX1).forEach(l => addSec('y', l));
+  (o.by === 'par' ? older.map(a => blChunk(a, BL_MAX24)).reduce((a, b) => a.concat(b), []) : blChunk([].concat(...older), BL_MAX24)).forEach(l => addSec('o', l));
+  /* общие кабинеты 1–4 классов из расчёта (без спортзала) */
+  const rooms = [];
+  AR.items.filter(i => /^primary:/.test(i.key) && i.g !== 'О-СЗ' && i.e > 0).forEach(i => { for (let k = 0; k < Math.min(40, Math.round(i.q)); k++) rooms.push({n: i.name.replace(/\s*\(1–4 кл\.\)/, '').replace(/^Каб\.\s*/i, ''), a: i.e, w: Math.max(2.6, i.e / rm.dep)}); });
+  blChunk(rooms, 8).forEach(l => {
+    const top = [], bot = []; let a = 0, b = 0;
+    l.forEach(r => { if (a <= b){ top.push(r); a += r.w; } else { bot.push(r); b += r.w; } });
+    const front = Math.max(a, b);
+    secs.push({kind: 's', list: l, stu: 0, top, bot, front, rw: blCor(bot.length > 0), ra: blCor(bot.length > 0) * front, dep: rm.dep});
+  });
+  secs.forEach((s, i) => { s.no = i + 1; s.area = s.top.concat(s.bot).reduce((x, r) => x + r.a, 0) + s.ra; });
+  const F = Math.min(3, Math.max(1, +o.floors || 2)), fl = Array.from({length: F}, () => ({secs: [], area: 0}));
+  const put = (s, k) => { fl[k].secs.push(s); fl[k].area += s.area; s.fl = k + 1; };
+  secs.filter(s => s.kind === 'y').forEach(s => put(s, 0));
+  /* 2–4 классы по порядку параллелей: младшие (2 классы) — на первый этаж рядом с 1 классами, старшие выше; этажи выравниваются по площади */
+  const aim = secs.reduce((q, t) => q + t.area, 0) / F;
+  secs.filter(s => s.kind === 'o').forEach(s => { let k = 0; while (k < F - 1 && fl[k].area + s.area / 2 > aim) k++; put(s, k); });
+  secs.filter(s => s.kind !== 'y' && s.kind !== 'o').forEach(s => { let k = 0; for (let i = 1; i < F; i++) if (fl[i].area < fl[k].area - 1) k = i; put(s, k); });
+  /* приборы санузлов секции: табл. Е.1 — девочки 1 унитаз/20, 1 умывальник/30; мальчики 1 унитаз/30, 0,5 лотка/40, 1 умывальник/30; кабина личной гигиены девочек */
+  const gp = Math.min(100, Math.max(0, +S.wc.girls || 0));
+  secs.filter(s => s.kind === 'y' || s.kind === 'o').forEach(s => {
+    const gi = Math.round(s.stu * gp / 100), bo = s.stu - gi;
+    s.wcd = {g: {wc: Math.ceil(gi / 20), wb: Math.ceil(gi / 30), n: gi, kl: 1}, b: {wc: Math.ceil(bo / 30), ur: Math.max(1, Math.ceil(Math.ceil(bo / 40) * 0.5)), wb: Math.ceil(bo / 30), n: bo}};
+  });
+  const stu = (prepL.length + young.length + older.reduce((a, b) => a + b.length, 0)) * cap;
+  if (F > 2 && fl[2].area > fl[1].area) fl.push(...fl.splice(1, 1));
+  fl.forEach((f, i) => f.secs.forEach(s => { s.fl = i + 1; }));
+  const ws = W.items.filter(i => /1 на \d+ кл\./.test(i.name));
+  const wcA = ws.reduce((a, i) => a + i.area, 0) + 3 * W.blocks;
+  return {cap, rm, secs, fl, stu, rec, young: prepL.length + young.length, older: older.reduce((a, b) => a + b.length, 0), vest: (+S.ar.vest || 0) * stu, ward: (+S.ar.ward || 0) * stu, wcA, ws};
+}
+const BL_F = 'font-family="Roboto, Arial, sans-serif"';
+const blT = (x, y, t, sz, o) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${(o && o.a) || 'middle'}" ${BL_F} font-size="${sz}" font-weight="${o && o.b ? 700 : 400}" fill="${(o && o.c) || '#1c2733'}">${esc(t)}</text>`;
+const blR = (x, y, w, h, f, s, sw) => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0, w).toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" fill="${f}" stroke="${s || '#44505c'}" stroke-width="${sw || 1.2}"/>`;
+const blL = (x1, y1, x2, y2, c, w) => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c}" stroke-width="${w}"/>`;
+const BL_C = {t: '#ecdcc4', y: '#fbe3b4', o: '#cfe0f7', s: '#d8ecd8', sl: '#fdf3dd', r: '#ffffff', wc: '#e3e6ea', st: '#c9ced5'};
+/* перенос названия по ширине помещения */
+function blWrap(t, w, sz){
+  const m = Math.max(4, Math.floor(w / (sz * 0.56))), out = [''];
+  t.split(' ').forEach(x => { const l = out[out.length - 1]; if (l && (l + ' ' + x).length > m) out.push(x); else out[out.length - 1] = l ? l + ' ' + x : x; });
+  return out.map(l => l.length > m ? l.slice(0, m - 1) + '.' : l).slice(0, 4);
+}
+function floorSVG(D, k){
+  const f = D.fl[k], BAY = 3.5, WCW = 8.6, SP = 4, GAP = 5, rows = [];
+  const y1s = f.secs.filter(s => s.kind === 'y' && !s.z);
+  if (y1s.length){ /* 1 классы — в правой колонке, остальные секции — в левой */
+    const lf = f.secs.filter(s => !(s.kind === 'y' && !s.z));
+    for (let i = 0; i < Math.max(lf.length, y1s.length); i++) rows.push([lf[i], y1s[i]]);
+  } else for (let i = 0; i < f.secs.length; i += 2) rows.push([f.secs[i], f.secs[i + 1]]);
+  const wid = s => s ? s.front + ((s.kind === 's' || s.kind === 't') ? 0 : s.bot.length ? WCW : 1.6 * WCW) : 0, hgt = s => s ? 2 * s.dep + s.rw - (s.bot.length ? 0 : s.dep) : 0;
+  const all = D.fl.map(z => z.secs).reduce((a, b) => a.concat(b), []), half = Math.max(20, ...all.map(wid)), K = 780 / (2 * half + SP), cx = 400;
+  let y = 14, out = '';
+  const y0 = y, sp = SP * K / 2;
+  const body = [];
+  let ycol = [y, y], gTop = null, wR = 0;
+  rows.forEach(r => {
+    const h = Math.max(...r.map(hgt)) * K;
+    r.forEach((s, side) => {
+      if (!s) return;
+      const y = ycol[side];
+      if (y1s.length && side){ if (gTop === null) gTop = y; wR = Math.max(wR, wid(s)); }
+      const dir = side ? 1 : -1, X = (m, w) => dir > 0 ? cx + sp + m * K : cx - sp - (m + w) * K;
+      const yt = y + 18, dp = s.dep * K, yr = yt + dp, rh = s.rw * K, yb = yr + rh, nb = (s.kind === 's' || s.kind === 't') ? 0 : s.bot.length ? WCW : 1.6 * WCW, W0 = s.front + nb;
+      let g = blR(X(0, W0), yr, W0 * K, rh, BL_C.r, '#8a94a0', 1);
+      const room = (m, yy, w, r1, c) => {
+        const x = X(m, w), pw = w * K, fs = r1.s ? 9 : (s.kind === 'y' || s.kind === 'o') ? 10.5 : 9;
+        if (r1.pair){ /* инструментальная и тамбур делят одну полосу на глубину мастерской: тамбур у наружной стены (меньше), инструментальная ближе к коридору (больше) */
+          const top = yy < yr, td = dp * 0.42, ty = top ? yy : yy + dp - td, iy = top ? yy + td : yy, id = dp - td, wy = top ? yy : yy + dp, bx = dir > 0 ? x : x + pw;
+          g += blR(x, iy, pw, id, c) + blR(x, ty, pw, td, BL_C.wc) + blT(x + pw / 2, iy + id / 2 - 2, 'Инстр.', 8.5, {b: 1}) + blT(x + pw / 2, iy + id / 2 + 9, fmt(r1.a) + ' м²', 8, {c: '#44505c'});
+          g += blT(x + pw / 2, ty + td / 2 - 1, 'Тамбур', 8.5, {b: 1}) + blT(x + pw / 2, ty + td / 2 + 9, 'наружу', 8, {c: '#2e7d4f'}) + blL(x + pw * 0.15, wy, x + pw * 0.85, wy, '#2e9d62', 4.5);
+          if (r1.link) [ty + td / 2, iy + id / 2].forEach(my => { g += blL(bx, my - 8, bx, my + 8, '#ffffff', 3.5) + blL(bx - 4, my - 8, bx + 4, my - 8, '#44505c', 1) + blL(bx - 4, my + 8, bx + 4, my + 8, '#44505c', 1); });
+          return;
+        }
+        if (r1.tb){ /* тамбур с выходом наружу: у наружной стены, рядом с инструментальной */
+          const top = yy < yr, td = dp, ty = top ? yy : yy + dp - td, wy = top ? yy : yy + dp;
+          if (r1.link){ const bx = dir > 0 ? x : x + pw, my = ty + td / 2; g += blR(x, ty, pw, td, BL_C.wc) + blL(bx, my - 8, bx, my + 8, '#ffffff', 3.5) + blL(bx - 4, my - 8, bx + 4, my - 8, '#44505c', 1) + blL(bx - 4, my + 8, bx + 4, my + 8, '#44505c', 1); } else g += blR(x, ty, pw, td, BL_C.wc);
+          g += blT(x + pw / 2, ty + td / 2 - 2, 'Тамбур', 9, {b: 1}) + blT(x + pw / 2, ty + td / 2 + 10, 'выход', 8.5, {c: '#2e7d4f'}) + blT(x + pw / 2, ty + td / 2 + 20, 'наружу', 8.5, {c: '#2e7d4f'}) + blL(x + pw * 0.2, wy, x + pw * 0.8, wy, '#2e9d62', 4.5);
+          return;
+        }
+        g += blR(x, yy, pw, dp, c);
+        const big = /^\d/.test(r1.n), ls = big ? [r1.n] : blWrap(r1.n, pw, fs), n = ls.length + (pw > 34 ? 1 : 0), y1 = yy + dp / 2 - (n - 1) * (fs > 10 ? 7 : 6) + 3;
+        ls.forEach((t, i) => { g += blT(x + pw / 2, y1 + i * (fs > 10 ? 13 : 11), t, big ? (fs > 10 ? 19 : 14) : fs, {b: big}); });
+        if (pw > 34) g += blT(x + pw / 2, y1 + ls.length * (fs > 10 ? 13 : 11) + (big ? 4 : 0), fmt(r1.a) + ' м²', fs, {c: '#44505c'});
+        const top = yy < yr, wy = top ? yy : yy + dp; g += blL(x + pw * 0.12, wy, x + pw * 0.88, wy, '#2f8fd0', 3.5);
+        const dx = x + pw * (dir > 0 ? 0.8 : 0.2) - 4, dy = top ? yy + dp : yy; g += blL(dx, dy, dx + 8, dy, '#ffffff', 3);
+        if (r1.link){ const bx = dir > 0 ? x : x + pw, my = yy + dp / 2, hh = r1.open ? dp * 0.36 : 10; g += blL(bx, my - hh, bx, my + hh, '#ffffff', 3.5) + blL(bx - 4, my - hh, bx + 4, my - hh, '#44505c', 1) + blL(bx - 4, my + hh, bx + 4, my + hh, '#44505c', 1); }
+        if (r1.ext){ /* наружная дверь комплексной мастерской */
+          g += blL(x + pw * 0.5 - 12, wy, x + pw * 0.5 + 12, wy, '#2e9d62', 5) + blT(x + pw / 2, top ? wy + 13 : wy - 5, 'выход наружу', 8.5, {c: '#2e7d4f'});
+        }
+      };
+      let m = nb; s.top.forEach(r1 => { room(m, yt, r1.w, r1, BL_C[s.kind]); m += r1.w; });
+      m = nb; s.bot.forEach(r1 => { room(m, yb, r1.w, r1, r1.s ? BL_C.sl : BL_C[s.kind]); m += r1.w; });
+      if (nb){
+        const wx0 = X(0, nb), ww0 = nb * K, sb = !s.bot.length, hh = dp; /* без спален: санузлы рядом, каждый на всю глубину */
+        [[yt, 'Д'], [sb ? yt : yb, 'М']].forEach(([yy, t]) => {
+          const ww = sb ? ww0 / 2 : ww0, wx = sb && t === 'М' ? wx0 + ww : wx0;
+          g += blR(wx, yy, ww, hh, BL_C.wc);
+          const d = s.wcd && (t === 'Д' ? s.wcd.g : s.wcd.b), ls = d ? (t === 'Д' ? [d.wc + ' унит.', d.wb + ' умыв.', 'КЛГ: 1 унит.', 'КЛГ: 1 умыв.'] : [d.wc + ' унит.', d.ur + ' пис.', d.wb + ' умыв.']) : [];
+          const y1 = Math.max(yy + 14, yy + hh / 2 - (ls.length + 1) * 6.5 + 3);
+          g += blT(wx + ww / 2, y1, (t === 'Д' ? 'Дев.' : 'Мальч.') + (d ? ' ' + d.n : ''), 11, {b: 1});
+          ls.forEach((l, i) => { g += blT(wx + ww / 2, y1 + 13 * (i + 1), l, 10.5, {c: (t === 'Д' && i >= 2) ? '#7a3b8f' : '#1c2733'}); });
+        });
+      }
+      const mid = X(nb, s.front) + s.front * K / 2;
+      g += blT(mid, yr + rh / 2 + 3.5, ((s.kind === 's' || s.kind === 't') ? 'Коридор ' : 'Рекреация ') + fmt(s.ra) + ' м², ширина ' + fmt(s.rw) + ' м', 10);
+      const ed = X(0, 0.01), ym = yr + rh / 2, tb = ed - dir * 15; g += `<polygon points="${ed},${ym} ${tb},${ym - 8} ${tb},${ym + 8}" fill="#c2410c"/>`; /* красный треугольник: вход в секцию */
+      g += blT(X(0, W0) + W0 * K / 2, y + 11, `Секция ${s.no}: ` + (s.kind === 'y' ? (s.z ? '0 классы (подготовительные)' : '1 классы') : s.kind === 'o' ? '2–4 классы' : s.kind === 't' ? 'мастерские, комплект ' + s.k : 'общие кабинеты') + (s.stu ? `, ${s.stu} уч.` : ''), 11.5, {b: 1});
+      body.push(g);
+    });
+    if (y1s.length) r.forEach((s, side) => { if (s) ycol[side] += hgt(s) * K + 18 + (side ? 8 : GAP * K * 0.6); });
+    else { const v = ycol[0] + h + 18 + GAP * K * 0.6; ycol = [v, v]; }
+  });
+  y = Math.max(...ycol);
+  const yE = y;
+  if (y1s.length > 1) out += `<rect x="${(cx + sp - 6).toFixed(1)}" y="${(gTop - 4).toFixed(1)}" width="${(wR * K + 12).toFixed(1)}" height="${(ycol[1] - 8 - gTop + 6).toFixed(1)}" rx="8" fill="none" stroke="#c2410c" stroke-width="1.3" stroke-dasharray="6 4"/>`;
+  out += body.join('');
+  y = yE;
+  if (k === 0 && !D.ws){
+    y += 4;
+    out += blR(cx - 230, y, 230, 46, '#fff7ed') + blT(cx - 115, y + 20, 'Гардероб 1–4 классов', 11, {b: 1}) + blT(cx - 115, y + 35, fmt(D.ward) + ' м²', 10.5);
+    out += blR(cx, y, 230, 46, '#fff7ed') + blT(cx + 115, y + 20, 'Вестибюль с тамбуром', 11, {b: 1}) + blT(cx + 115, y + 35, fmt(D.vest) + ' м²', 10.5);
+    y += 46; out += `<polygon points="${cx + 115},${y + 4} ${cx + 107},${y + 18} ${cx + 123},${y + 18}" fill="#c2410c"/>` + blT(cx + 130, y + 17, 'отдельный вход', 10.5, {a: 'start'});
+    y += 24;
+  }
+  y += 6; out += `<polygon points="${cx - 150},${y + 9} ${cx - 164},${y + 1} ${cx - 164},${y + 17}" fill="#c2410c"/>` + blT(cx - 142, y + 14, 'вход в секцию (из общих коридоров школы)', 10.5, {a: 'start'});
+  y += 24;
+  if (y1s.length > 1){ out += blT(cx - 142, y + 8, 'пунктир — одна группа детей (1 классы)', 10.5, {a: 'start'}); y += 20; }
+  const H = Math.ceil(y);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 ${H}" width="800" height="${H}" role="img" aria-label="Схема ${k + 1} этажа"><rect width="800" height="${H}" fill="#ffffff"/>${out}</svg>`;
+}
+/* план помещения для карточки: 1 м = 30 единиц, доска слева, окна снизу — свет слева от ученика */
+function roomSVG(D, kind){
+  const r = D.rm, k = 30, ox = 34, oy = 14, w = r.len * k, h = r.dep * k;
+  let g = blR(ox, oy, w, h, kind === 'class' ? '#eef4fc' : '#fdf3dd', '#1c2733', 3);
+  g += blL(ox + w * 0.1, oy + h, ox + w * 0.9, oy + h, '#2f8fd0', 6);
+  g += blL(ox + w - 48, oy, ox + w - 18, oy, '#ffffff', 5) + blT(ox + w - 33, oy + 14, 'дверь', 10);
+  if (kind === 'class'){
+    g += blL(ox + 3, oy + h * 0.25, ox + 3, oy + h * 0.75, '#1f6b3a', 6) + `<g transform="rotate(-90 ${ox + 17} ${oy + h / 2})">` + blT(ox + 17, oy + h / 2, 'доска', 10) + '</g>';
+    g += blR(ox + 1.0 * k, oy + h - 2.2 * k, 0.6 * k, 1.2 * k, '#ffffff');
+    const gp = (r.dep - 0.6 - 3.6 - 0.5) / 2; let n = 0;
+    for (let d = 0; d < r.deep; d++) for (let q = 0; q < 3 && n < r.desks; q++, n++){
+      const x = ox + (2.4 + d * 1.2) * k, y = oy + h - (0.6 + 1.2 + q * (1.2 + gp)) * k;
+      g += blR(x, y, 0.5 * k, 1.2 * k, '#cfe0f7', '#1b4f94', 1);
+      [0.3, 0.9].forEach(c => { g += `<circle cx="${(x + 0.72 * k).toFixed(1)}" cy="${(y + c * k).toFixed(1)}" r="5" fill="#ffffff" stroke="#1b4f94"/>`; });
+    }
+    g += blL(ox, oy + 7, ox + 2.4 * k, oy + 7, '#c2410c', 1.2) + blT(ox + 1.2 * k, oy + 20, '2,4 м', 10.5, {c: '#c2410c'});
+  } else {
+    const n = Math.max(1, Math.floor((r.len - 0.8) / 1.0)), rows = 2; 
+    for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) g += blR(ox + (0.4 + i) * k, oy + h - (1.8 + j * 1.7) * k, 0.65 * k, 1.4 * k, '#ffffff', '#b98a2f', 1);
+    g += blT(ox + w / 2 - 20, oy + (r.dep - 3.6) * k / 2 + 6, 'зона игр', 12, {b: 1});
+  }
+  g += blT(ox + w / 2, oy + h + 19, fmt(r.len) + ' м', 11.5, {b: 1}) + `<g transform="rotate(-90 14 ${oy + h / 2})">` + blT(14, oy + h / 2 + 4, fmt(r.dep) + ' м', 11.5, {b: 1}) + '</g>';
+  const W = Math.ceil(w + ox + 10), H = Math.ceil(h + oy + 26);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${kind === 'class' ? 'План класса с партами' : 'План спальни-игровой'}"><rect width="${W}" height="${H}" fill="#ffffff"/>${g}</svg>`;
+}
+function blockCards(D){
+  const n1 = D.secs.filter(s => s.kind === 'y'), n2 = D.secs.filter(s => s.kind === 'o'), cls = D.young + D.older, c = [];
+  c.push({t: `Классное помещение, ${D.cap} мест`, q: cls, svg: roomSVG(D, 'class'), rows: [
+    ['Площадь', `не менее ${fmt(D.rm.need)} м² (2,5 м² × ${D.cap}); на плане ${fmt(D.rm.area)} м²`, 'СП, п. 4.4.2.1, табл. Б.1'],
+    ['Высота', 'не менее 3,0 м в чистоте, этаж 3,3 м', 'СП, п. 4.4.3.1'],
+    ['Мебель', `${D.rm.desks} двухместных столов в три ряда, свет слева. Расстояния предложены, не взяты из нормы`, 'сверить: СП, разд. 4.4.4 и ҚР ДСМ-76'],
+    ['Рядом', 'рекреация и санузел своей секции', 'СП, п. 4.4.1.7']]});
+  if ((S.ar.sleep0 || S.ar.sleep1) && D.young) c.push({t: 'Спальня-игровая, ' + slName(S.ar).replace('для ', ''), q: D.young, svg: roomSVG(D, 'sleep'), rows: [
+    ['Площадь', `не менее ${fmt(D.rm.need)} м² (2,5 м² на ученика)`, 'СП, п. 4.4.2.2'],
+    ['Когда нужна', 'устанавливает задание на проектирование', 'СП, п. 4.4.2.2'],
+    ['Кровати', 'расстановка условная, число мест по заданию', 'сверить с заданием'],
+    ['Рядом', 'напротив своего класса или смежно с ним', 'предложение']]});
+  const wr = [n1, n2].filter(a => a.length).map(a => `${fmt(Math.min(...a.map(s => s.rw)))}–${fmt(Math.max(...a.map(s => s.rw)))} м`.replace(/^(.+)–\1 м$/, '$1 м'));
+  c.push({t: 'Рекреация секции', q: n1.length + n2.length, rows: [
+    ['Площадь', `${fmt(D.rec)} м² на ученика, предел 1,5 м²`, 'СП, п. 4.4.2.16'],
+    ['Ширина', `по схеме ${wr.join(' и ')}; не менее 2,8 м при классах с одной стороны и не менее 4 м при классах с двух сторон`, 'СП, п. 4.4.3.8'],
+    ['Свет', 'окно в торце или по длинной стороне', 'предложение'],
+    ['Связь', 'один вход из общего коридора, чтобы секция не была проходной', 'СП, п. 4.4.1.7 г']]});
+  c.push({t: 'Санузлы секций', q: '', rows: D.ws.map(i => [i.name.replace(/:.*/, ''), `унитазов ${fmt(i.wc)}${i.ur ? `, писсуаров (лотков) ${fmt(i.ur)}` : ''}, умывальников ${fmt(i.wb)}, всего на блок`, 'СП, табл. Е.1']).concat([
+    ['Вход', 'не напротив двери класса и не рядом с ней', 'СН РК 3.02-11, п. 5.4.3.15'], ['Личная гигиена', 'кабина 3 м² в санузле девочек', 'СП, табл. Е.1']])});
+  c.push({t: 'Вход, вестибюль, гардероб', q: 1, rows: [
+    ['Вестибюль', `${fmt(D.vest)} м² (0,3–0,6 м² на ученика)`, 'СП, табл. Б.8'], ['Гардероб', `${fmt(D.ward)} м² (0,15–0,3 м² на ученика), отдельная зона 1–4 классов`, 'СП, табл. Б.8; СН РК 3.02-11, п. 5.4.3.13'],
+    ['Тамбур', 'просторный, обогреваемый', 'СН РК 3.02-11, п. 5.4.3.14'], ['Отдельный вход', 'разводит потоки 1–4 и 5–11 классов', 'предложение, как на вкладке «Схема потоков»']]});
+  return c;
+}
+function blockChecks(D){
+  const c = [], add = (s, t, d) => c.push({s, t, d}), y = D.secs.filter(s => s.kind === 'y'), o = D.secs.filter(s => s.kind === 'o');
+  if (y.length) add('ok', 'Не больше 3 первых классов в секции', `Секций ${y.length}, в самой большой ${Math.max(...y.map(s => s.list.length))}. СП, п. 4.4.1.7 а`);
+  if (o.length) add('ok', 'Не больше 6 классов 2–4 в секции', `Секций ${o.length}, в самой большой ${Math.max(...o.map(s => s.list.length))}. СП, п. 4.4.1.7 б`);
+  const needWC = y.length + o.length, haveWC = S.wc.g1 > 0 ? D.ws.filter(i => /^Девочки/.test(i.name)).reduce((a, i) => a + (parseInt((i.name.match(/: (\d+)/) || [])[1], 10) || 0), 0) : 0;
+  if (haveWC < needWC) add('bad', 'Санузлов меньше, чем секций', `Секций ${needWC}, а на вкладке «Санузлы» групп ${haveWC}. Каждой секции нужен свой санузел: измените число классов на санузел или деление на секции`);
+  else add('ok', 'Санузел есть в каждой секции', `Секций ${needWC}, групп санузлов ${haveWC}`);
+  add(D.rec > 1.5 ? 'bad' : 'ok', 'Площадь рекреаций', `${fmt(D.rec)} м² на ученика при пределе 1,5. СП, п. 4.4.2.16`);
+  const big = D.secs.filter(s => s.stu && s.ra / s.stu > 1.5 + 1e-9);
+  if (big.length) add('bad', 'Рекреация больше предела из-за минимальной ширины (2,8 или 4 м)', `Секции ${big.map(s => s.no).join(', ')}: в них мало классов, объедините их с соседними`);
+  const ov = S.ar.ov.home;
+  if (ov && ov.each != null && ov.each < D.rm.need - 1e-9) add('bad', 'Площадь класса занижена вручную', `На вкладке «Площади помещений» ${fmt(ov.each)} м², нужно ${fmt(D.rm.need)} м²`);
+  const fa = D.fl.map((f, i) => f.area + (i ? 0 : D.vest + D.ward));
+  for (let i = 1; i < fa.length; i++) if (fa[i] > fa[i - 1] * 1.02) add('bad', `${i + 1}-й этаж больше ${i}-го`, `${fmt(fa[i])} и ${fmt(fa[i - 1])} м²${i === 1 ? ' (с вестибюлем и гардеробом)' : ''}. Часть верхнего этажа не опирается на нижний: измените число этажей или разместите внизу другие помещения`);
+  if (D.fl.some(f => !f.secs.length)) add('bad', 'Есть пустой этаж', 'Уменьшите число этажей блока');
+  add('man', 'Первые классы на 1-м этаже, остальные не выше 3-го', 'В схеме соблюдено. Пункт нормы сверить');
+  add('man', 'Спортзал не над учебными помещениями', 'СП, п. 4.4.1.12. Проверить, когда блок встанет в здание');
+  add('man', 'Эвакуация', 'Ширина путей, расстояния до лестниц и двери: расчёт по разделу ПБ');
+  add('man', 'Инсоляция и КЕО', 'Нужны участок, стороны света и соседняя застройка');
+  add('man', 'Доступность для МГН', 'Лифт, зона безопасности и универсальный санузел: СП РК 3.06-101');
+  return c;
+}
+function blockTable(D){
+  const rows = D.secs.map(s => `<tr><td>Секция ${s.no}: ${s.kind === 'y' ? (s.z ? '0 классы (подготовительные)' : '1 классы') : s.kind === 'o' ? '2–4 классы' : 'общие кабинеты'}<span class="sb">${esc(s.kind === 's' ? [...new Set(s.list.map(r => r.n))].join(', ') : s.list.join(', '))}</span></td><td>${s.fl}</td><td>${s.stu || '—'}</td><td>${fmt(s.area)}</td></tr>`).join('');
+  const sum = D.secs.reduce((a, s) => a + s.area, 0);
+  return `<table class="st bt"><thead><tr><th>Секция</th><th>Этаж</th><th>Учеников</th><th>Площадь, м²</th></tr></thead><tbody>${rows}
+    <tr><td>Санузлы учеников, минимум по норме</td><td>—</td><td>—</td><td>${fmt(D.wcA)}</td></tr><tr><td>Вестибюль и гардероб</td><td>1</td><td>—</td><td>${fmt(D.vest + D.ward)}</td></tr></tbody>
+    <tfoot><tr><td>Итого, без лестниц, общего коридора и спортзала</td><td></td><td>${nf.format(D.stu)}</td><td>${fmt(sum + D.wcA + D.vest + D.ward)}</td></tr></tfoot></table>`;
+}
+const BL_SRC = 'СП — СП РК 3.02-111-2012. Официальный текст СП открыть не удалось: пункты взяты из проверки планов школы «Барыс» и открытой базы норм, перед выпуском пособия их нужно сверить с действующей редакцией.';
+function blockHTML(){
+  const subs = [GR.primary.length ? ['prim', 'Начальная школа'] : null, GR.main.length ? ['ws', 'Мастерские'] : null].filter(Boolean);
+  if (!subs.some(x => x[0] === S.pl.sub)) S.pl.sub = subs.length ? subs[0][0] : 'prim';
+  const nav = `<div class="seg" role="group" aria-label="Схема">${subs.map(([v, t]) => `<button type="button" data-act="blsub" data-v="${v}" aria-pressed="${S.pl.sub === v}">${t}</button>`).join('')}</div>`;
+  return `<section class="block"><h2>Принципиальные схемы блокировки</h2><p class="hint">Выберите блок: схемы строятся по расчёту на других вкладках.</p>${nav}</section>` + (S.pl.sub === 'ws' ? wsHTML() : blockPrimHTML());
+}
+function blockPrimHTML(){
+  const o = S.pl, opt = (v, t, c) => `<option value="${v}"${String(c) === String(v) ? ' selected' : ''}>${t}</option>`;
+  return `<section class="block"><h2>Начальная школа</h2>
+    <p class="hint">Классы, кабинеты и санузлы взяты из расчёта на других вкладках. Страница делит их на учебные секции, раскладывает по этажам и показывает требования к помещениям.</p>
+    <div class="params">
+      <label>Этажей в блоке <select data-act="pl" data-f="floors">${[1, 2, 3].map(v => opt(v, v, o.floors)).join('')}</select></label>
+      <label>Классы 2–4 <select data-act="pl" data-f="by">${opt('dense', 'плотно, по 6 в секции', o.by)}${opt('par', 'параллель не смешивать', o.by)}</select></label>
+      <label class="chk"><input type="checkbox" data-act="ar-chk" data-f="sleep0"${S.ar.sleep0 ? ' checked' : ''}> Спальня-игровая для 0 классов</label>
+      <label class="chk"><input type="checkbox" data-act="ar-chk" data-f="sleep1"${S.ar.sleep1 ? ' checked' : ''}> Спальня-игровая для 1 классов</label>
+    </div></section><div id="bl-body"></div>`;
+}
+function renderBlock(R, W, AR){
+  const b = $('#bl-body', panel); if (!b) return;
+  const D = blockData(R, W, AR);
+  if (!D.secs.length){ b.innerHTML = '<p class="warnline">В расчёте нет классов начальной школы.</p>'; return; }
+  b.innerHTML = `<section class="block"><h2>Схема по этажам</h2>
+    <p class="hint">Секции тупиковые: вход один, из общих коридоров школы (красный треугольник показывает направление входа); общий коридор и лестницы на схеме не показаны. Синяя линия — окна. Размеры помещений на схеме условные: классы и спальни слегка уменьшены, чтобы санузлы читались; площади в подписях реальные. Это схема зонирования, не поэтажный план. Приборы в санузлах секции (табл. Е.1; в заголовке — число учащихся): унит. — унитаз, умыв. — умывальник, пис. — писсуар, КЛГ — кабина личной гигиены девочек (унитаз и умывальник). Писсуары приняты целым числом (норма: 0,5 лотка на 40 мальчиков). Санузлы на общие кабинеты в расчёт не включаются.</p>
+    ${D.fl.map((f, i) => `<h3 class="flh">${i + 1}-й этаж <span>${fmt(f.area)} м² в секциях</span></h3><div class="scroll">${floorSVG(D, i)}</div>`).join('')}</section>`;
+}
+
+/* ---------- вкладка «Принципиальная схема блока мастерских»: комплекты технологии по табл. Б.6 ---------- */
+function wsData(R, W, AR){
+  const cap = clampCap(S.cap), rm = blRoom(cap), o = S.pl, secs = [];
+  const its = AR.items.filter(i => /^main:m-tech:/.test(i.key) && i.q > 0).sort((a, b) => a.key < b.key ? -1 : 1);
+  const sets = its.length ? Math.max(...its.map(i => Math.round(i.q))) : 0;
+  for (let k = 1; k <= sets; k++){
+    const by = {}; its.filter(i => Math.round(i.q) >= k).forEach(i => { by[i.key.split(':').pop()] = {n: i.name, a: i.e, w: Math.max(2.6, i.e / rm.dep), ext: i.key.endsWith(':a')}; });
+    /* верхний ряд: комплексная, инструментальная, тамбур, керамика; нижний: кулинария, ткани */
+    /* комплексная мастерская рядом с полосой «тамбур + инструментальная»; обе части связаны с ней дверями */
+    const top = [], bot = [];
+    /* тамбур — только для комплексной мастерской; инструментальная примыкает к ней с другой стороны, обе связаны дверями */
+    if (by.a) top.push(by.a);
+    if (by.e) top.push({n: 'Инструментальная и тамбур', a: by.e.a, w: 2.8, pair: true, link: !!by.a});
+    if (by.d) top.push(by.d);
+    ['c', 'b'].forEach(x => { if (by[x]) bot.push(by[x]); });
+    const rooms = top.concat(bot); let a = top.reduce((x, r) => x + r.w, 0), b = bot.reduce((x, r) => x + r.w, 0);
+    const front = Math.max(a, b);
+    secs.push({kind: 't', k, z: false, list: rooms.map(r => r.n), stu: 0, top, bot, front, rw: blCor(bot.length > 0), ra: blCor(bot.length > 0) * front, dep: rm.dep});
+  }
+  secs.forEach((s, i) => { s.no = i + 1; s.area = s.top.concat(s.bot).reduce((x, r) => x + r.a, 0) + s.ra; });
+  const F = Math.min(3, Math.max(1, +o.wfloors || 1)), fl = Array.from({length: F}, () => ({secs: [], area: 0}));
+  secs.forEach(s => { let k = 0; for (let i = 1; i < F; i++) if (fl[i].area < fl[k].area - 1) k = i; fl[k].secs.push(s); fl[k].area += s.area; });
+  fl.forEach((f, i) => f.secs.forEach(s => { s.fl = i + 1; }));
+  return {cap, rm, secs, fl, ws: true, ward: 0, vest: 0, sets};
+}
+function wsHTML(){
+  const o = S.pl;
+  return `<section class="block"><h2>Мастерские</h2>
+    <p class="hint">Комплекты помещений технологии берутся из расчёта (табл. Б.6, один комплект на каждый блок из 4 кабинетов технологии). Каждый комплект — отдельная секция вдоль общего коридора.</p>
+    <div class="params"><label>Этажей в блоке <select data-act="pl" data-f="wfloors">${[1, 2, 3].map(v => `<option value="${v}"${+o.wfloors === v ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div></section><div id="ws-body"></div>`;
+}
+function renderWs(R, W, AR){
+  const b = $('#ws-body', panel); if (!b) return;
+  const D = wsData(R, W, AR);
+  if (!D.secs.length){ b.innerHTML = '<p class="warnline">В расчёте нет кабинетов технологии (мастерских).</p>'; return; }
+  b.innerHTML = `<section class="block"><h2>Схема по этажам</h2>
+    <p class="hint">Секции тупиковые: вход один, из общих коридоров школы (красный треугольник показывает направление входа); общий коридор и лестницы на схеме не показаны. Синяя линия — окна, зелёная — выходы наружу (из комплексной мастерской и через тамбур). Рядом с комплексной мастерской одна полоса на глубину мастерской: тамбур с выходом наружу (меньше) и инструментальная (больше); оба связаны с мастерской дверями. Ширина помещений по площади при условной глубине ${fmt(D.rm.dep)} м; это схема зонирования, не поэтажный план. Тамбур показан условно и в расчёт площадей не входит.</p>
+    ${D.fl.map((f, i) => `<h3 class="flh">${i + 1}-й этаж <span>${fmt(f.area)} м² в секциях</span></h3><div class="scroll">${floorSVG(D, i)}</div>`).join('')}</section>`;
+}
+panel.addEventListener('change', e => {
+  const t = e.target; if (t.dataset.act !== 'pl') return;
+  S.pl[t.dataset.f] = /floors$/.test(t.dataset.f) ? +t.value : t.value; update(); save();
+});
+
 function sumHTML(st, r){
   const nm = Math.max(1, +st.norm || 36);
   let body = '';
-  if (st === S.stages.primary && sleepOf({primary: r}) > 0) body += `<tr class="hr"><td>Спальня-игровая для 0 и 1 классов <span class="sb">п. 4.4.2.2, по одной на класс</span></td><td>—</td><td>—</td><td class="n">${sleepOf({primary: r})}</td><td class="ld">—</td></tr>`;
+  if (st === S.stages.primary && sleepOf({primary: r}) > 0) body += `<tr class="hr"><td>Спальня-игровая ${slName(S.ar)} <span class="sb">п. 4.4.2.2, по одной на класс</span></td><td>—</td><td>—</td><td class="n">${sleepOf({primary: r})}</td><td class="ld">—</td></tr>`;
   if (r.prep > 0) body += `<tr class="hr"><td>Кабинеты подготовительных классов <span class="sb">0 ступень, по одному на класс</span></td><td>—</td><td>—</td><td class="n">${r.prep}</td><td class="ld">—</td></tr>`;
   if (st.homerooms) body += `<tr class="hr"><td>Классные кабинеты <span class="sb">по одному на класс</span></td><td>—</td><td>—</td><td class="n">${r.homeCount}</td><td class="ld">—</td></tr>`;
   for (const o of r.rows){
@@ -1397,7 +1703,7 @@ function updatePar(R){
 
 function renderTabs(){
   const act = activeTabs(), pn = pageNo();
-  const lab = {par: ['Параллели', ''], primary: ['Начальная школа', rngOf('primary')], main: ['Средняя и старшая школа', rngOf('main')], wc: ['Санузлы', ''], area: ['Площади помещений', ''], flow: ['Схема потоков', '']};
+  const lab = {par: ['Параллели', ''], primary: ['Начальная школа', rngOf('primary')], main: ['Средняя и старшая школа', rngOf('main')], wc: ['Санузлы', ''], area: ['Площади помещений', ''], flow: ['Схема потоков', ''], block: ['Принципиальные схемы блокировки', '']};
   TABS.forEach(k => {
     const b = $('#tab-' + k), on = act.includes(k);
     b.hidden = !on;
@@ -1484,6 +1790,7 @@ panel.addEventListener('click', e => {
   const b = e.target.closest('button[data-act]');
   if (!b) return;
   const a = b.dataset.act, st = stage();
+  if (a === 'blsub'){ S.pl.sub = b.dataset.v; renderPanel(); save(); return; }
   if (a === 'replan'){ Object.assign(S, planClasses(S)); applyPar(S); renderPanel(); save(); return; }
   if (a === 'clear' || a === 'reset'){
     if (!b.classList.contains('armed')){
@@ -1565,7 +1872,7 @@ function replan(){
 }
 function rebuild(pr, cat){
   const keep = {size: S.size, share: S.share, cap: pr === S.profile ? S.cap : 0, tab: S.tab};
-  const N = defaults(pr, cat, keep);
+  const N = defaults(pr, cat, keep); N.pl = S.pl;
   for (const k of Object.keys(S)) delete S[k];
   Object.assign(S, N);
   S.tab = activeTabs().includes(keep.tab) ? keep.tab : 'par';
@@ -1584,20 +1891,6 @@ sizeEl.addEventListener('input', () => {
 shareEl.addEventListener('change', () => { S.share = +shareEl.value; replan(); });
 syncCtl();
 capEl.addEventListener('change', () => { S.cap = clampCap(capEl.value); replan(); });
-
-/* ---------- статистика ---------- */
-const sizeBand = n => n <= 300 ? 'до 300' : n <= 600 ? '301–600' : n <= 900 ? '601–900' : n <= 1200 ? '901–1200' : n <= 1500 ? '1201–1500' : n <= 2000 ? '1501–2000' : 'более 2000';
-statCtx = () => ({'Тип школы': P.name, 'Размер школы': sizeBand(S.size)});
-let statT;
-for (const ev of ['input', 'change']) document.querySelector('main').addEventListener(ev, e => {
-  if (!e.isTrusted) return;
-  goal('calc_start', {}, true);
-  if (e.target === sizeEl){
-    clearTimeout(statT);
-    statT = setTimeout(() => { if (parseInt(sizeEl.value, 10) >= 11) goal('size_set', {}, true); }, 1500);
-  }
-});
-$$('.tab').forEach(b => b.addEventListener('click', () => goal('tab_view', {'Раздел': b.firstChild.textContent.replace(/^\d+\.\s*/, '').trim()})));
 
 /* ---------- copy ---------- */
 function summaryText(){
@@ -1619,7 +1912,7 @@ function summaryText(){
     L2.push(`${pn[key]}. ${stageName(key)}. Норматив загрузки кабинета ${fmt(st.norm)} ч в неделю`);
     if (st.homerooms) L2.push(`  Классные кабинеты (по одному на класс): ${r.homeCount}`);
     if (r.prep > 0) L2.push(`  Кабинеты подготовительных классов (0 ступень): ${r.prep}`);
-    if (key === 'primary' && sleepOf(R) > 0) L2.push(`  Спальня-игровая для 0 и 1 классов (п. 4.4.2.2): ${sleepOf(R)} `);
+    if (key === 'primary' && sleepOf(R) > 0) L2.push(`  Спальня-игровая ${slName(S.ar)} (п. 4.4.2.2): ${sleepOf(R)} `);
     r.rows.filter(o => !o.home && o.hours > 1e-9).forEach(o => L2.push(`  ${o.name}: ${o.n} каб. (${fmt(o.hours)} ч в неделю${o.sub ? ', подгруппы ×2' : ''}${o.ind ? ', индивидуальные занятия' : ''}${o.fix ? `, блоками по ${o.fix}` : ''})`));
     L2.push(`  Итого: ${r.total}`, '');
   });
@@ -1639,7 +1932,6 @@ $('#copy').addEventListener('click', async () => {
     await navigator.clipboard.writeText(txt);
     box.hidden = true;
     btn.textContent = 'Скопировано';
-    goalTaken('copy_text');
     setTimeout(() => { btn.textContent = 'Скопировать итог'; }, 1800);
   } catch(err){
     box.hidden = false; box.value = txt; box.focus(); box.select();
@@ -1656,6 +1948,7 @@ const RCSS = `body{margin:0;background:#e9edf3;font-family:'Golos Text',Arial,sa
 .rsheet table{border-collapse:collapse;width:100%;margin:10px 0}.rsheet th,.rsheet td{border:1px solid #9aa5b5;padding:5px 8px;text-align:right;font-size:13px}
 .rsheet th{background:#eef2f8}.rsheet th:first-child,.rsheet td:first-child{text-align:left}
 .rsheet tr.stg td,.rsheet tfoot td,.rsheet tr.hr td{font-weight:600;background:#f4f6fa}.rsheet .sb{font-size:11px;color:#8a5200;margin-left:6px;font-weight:400}.rsheet td.n{font-weight:700}
+.rsheet svg{max-width:100%;height:auto}
 .rsheet ul{margin:4px 0 0;padding-left:18px}
 .rsheet tr.gh td{background:#e3e9f3;font-weight:600;text-align:left}.rsheet tr.gh td:last-child{text-align:right}.rsheet tr.tt td{font-weight:700;background:#f4f6fa}.rsheet td.nt{text-align:left;font-size:11.5px;color:#444}
 @media print{body{background:#fff}.rsheet{margin:0;max-width:none;padding:0 6mm}}`;
@@ -1674,7 +1967,7 @@ function repHead(title, tab, n, total){
 function reportHTML(){
   const norm = Math.max(1, parseFloat(S.norm) || 36), cap = Math.max(1, parseFloat(S.cap) || 25);
   const R = {primary: calcStage(S.stages.primary, norm, cap, prepOf(), sleepN()), main: calcStage(S.stages.main, norm, cap)};
-  const p = parOf(S), pn = pageNo(), total = activeTabs().length;
+  const p = parOf(S), pn = pageNo(), total = repTabs().length;
   const sm = (a, f) => a.reduce((x, o) => x + o[f], 0);
   const row = (lb, o) => `<tr><td>${lb}</td><td>${o.kz}</td><td>${o.rs}</td><td>${o.c}</td><td>${o.stu}</td></tr>`;
   const tot = (lb, a, cls) => `<tr class="${cls || 'stg'}"><td>${lb}</td><td>${sm(a,'kz')}</td><td>${sm(a,'rs')}</td><td>${sm(a,'c')}</td><td>${sm(a,'stu')}</td></tr>`;
@@ -1702,8 +1995,18 @@ function reportHTML(){
     <p class="rm">Девочек ${nf.format(W.girls)} из ${nf.format(W.stuAll)} (${fmt(S.wc.girls)}%). Кабины личной гигиены девочек: в начальной школе по одной на каждый санузел, в 5–11 классах одна на 70. Начальная школа: санузел на ${S.wc.g1} класса 1-х и на ${S.wc.g24} классов 2–4-х (${W.blocks} шт.).</p></section>`;
   const pgA = `<section class="rsheet">${head2('Площади помещений', 'area', 'СП РК 3.02-111-2012, приложения Б, Е, М; кабинеты из расчёта на страницах 2–3')}${areaTable(AR, false)}
     <p class="rm">Для справки: предельная общая площадь здания на ${nf.format(AR.stu)} учащихся по приложению Ж около ${fmt(AR.zh)} м² (с коридорами, лестницами и стенами). Строки с пометкой «норма не задана СП» уточняются по заданию на проектирование.</p></section>`;
-  const pgF = `<section class="rsheet">${head2('Схема потоков', 'flow', 'СП РК 3.02-111-2012, приложение М; числа из расчёта на страницах 1–' + (total - 1))}${flowSVG(R, W)}</section>`;
-  return pg1 + (GR.primary.length ? stg('primary') : '') + stg('main') + pgA + pgW + pgF + `<p class="rcopy">${esc(COPY)}</p>`;
+  const pgF = `<section class="rsheet">${head2('Схема потоков', 'flow', 'СП РК 3.02-111-2012, приложение М; числа из расчёта на страницах 1–' + (pn.flow - 1))}${flowSVG(R, W)}</section>`;
+  let pgB = '';
+  if (GR.primary.length){
+    const D = blockData(R, W, AR);
+    if (D.secs.length) pgB = `<section class="rsheet">${head2('Принципиальная схема блокировки', 'block', 'СП РК 3.02-111-2012, СН РК 3.02-11-2011; расчёт на предыдущих страницах')}<p class="rm">Приборы в санузлах секции (табл. Е.1; в заголовке — число учащихся): унит. — унитаз, умыв. — умывальник, пис. — писсуар, КЛГ — кабина личной гигиены девочек (унитаз и умывальник). Писсуары приняты целым числом (норма: 0,5 лотка на 40 мальчиков). Санузлы на общие кабинеты в расчёт не включаются.</p>${D.fl.map((f, i) => `<p class="rm"><b>${i + 1}-й этаж</b></p>${floorSVG(D, i)}`).join('')}</section>`;
+  }
+  let pgS = '';
+  if (GR.main.length){
+    const D = wsData(R, W, AR);
+    if (D.secs.length) pgS = `<section class="rsheet">${head2('Принципиальная схема блока мастерских', 'ws', 'СП РК 3.02-111-2012, табл. Б.6; расчёт на предыдущих страницах')}${D.fl.map((f, i) => `<p class="rm"><b>${i + 1}-й этаж</b></p>${floorSVG(D, i)}`).join('')}</section>`;
+  }
+  return pg1 + (GR.primary.length ? stg('primary') : '') + stg('main') + pgA + pgW + pgF + pgB + pgS + `<p class="rcopy">${esc(COPY)}</p>`;
 }
 const repEl = $('#rep'), repBody = $('#rep-body');
 $('#mkrep').addEventListener('click', () => {
@@ -1711,7 +2014,6 @@ $('#mkrep').addEventListener('click', () => {
   repEl.hidden = false; repEl.scrollTop = 0;
   document.body.style.overflow = 'hidden';
   $('#rep-x').focus();
-  goal('report_open');
 });
 function closeRep(){ repEl.hidden = true; document.body.style.overflow = ''; $('#mkrep').focus(); }
 $('#rep-x').addEventListener('click', closeRep);
@@ -1725,7 +2027,6 @@ $('#rep-dl').addEventListener('click', async () => {
       const lnk = document.createElement('a'); lnk.href = url; lnk.download = 'raschet-kabinetov.html';
       document.body.appendChild(lnk); lnk.click(); lnk.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
       note.textContent = 'Отчёт сохранён в формате HTML.';
-      goalTaken('export_html');
       return;
     }
     const dl = claude.use ? await claude.use('downloads') : null;
@@ -1820,16 +2121,14 @@ $('#rep-pdf').addEventListener('click', async () => {
       await dl.save({filename: 'raschet-kabinetov.pdf', data: blob});
     }
     note.textContent = 'PDF сохранён.';
-    goalTaken('export_pdf');
   } catch(err){
-    goal('export_error');
     note.textContent = (err && err.code === 'declined') ? 'Сохранение отменено.'
       : 'PDF здесь сформировать не получилось (' + ((err && (err.code || err.message)) || 'неизвестная ошибка') + '). Скачайте HTML или нажмите «Скопировать текст».';
   } finally { btn.disabled = false; }
 });
 $('#rep-cp').addEventListener('click', async () => {
   const txt = summaryText(), note = $('#rep-note'), box = $('#cpbox');
-  try { await navigator.clipboard.writeText(txt); box.hidden = true; note.textContent = 'Текст отчёта скопирован.'; goalTaken('copy_text'); }
+  try { await navigator.clipboard.writeText(txt); box.hidden = true; note.textContent = 'Текст отчёта скопирован.'; }
   catch(err){ closeRep(); box.hidden = false; box.value = txt; box.focus(); box.select(); }
 });
 
