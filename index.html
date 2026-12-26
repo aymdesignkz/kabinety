@@ -61,6 +61,7 @@ button,input{font:inherit;color:inherit}
 .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
 h1{font-family:var(--f-disp);font-weight:700;font-size:clamp(1.5rem,4.2vw,2.1rem);line-height:1.15;margin:0 0 10px;text-wrap:balance}
 .lead{max-width:62ch;margin:0;color:var(--muted)}
+.authnote{max-width:62ch;margin:10px 0 0;padding:9px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;color:var(--ink);font-size:13px;line-height:1.5}
 .formula{display:inline-block;margin-top:10px;font-family:var(--f-mono);font-size:13px;background:var(--accent-soft);color:var(--ink);padding:4px 8px;border-radius:3px}
 .params{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:18px 0 6px}
 .params label{display:flex;align-items:center;gap:8px;font-weight:500}
@@ -312,6 +313,7 @@ details.adv .block:first-of-type{padding-top:4px}
     <p class="eyebrow">Методический расчёт</p>
     <h1>Калькулятор кабинетов</h1>
     <p class="lead">Укажите, на сколько учащихся рассчитана школа. Калькулятор определит параллели, возьмёт часы предметов из типового учебного плана и посчитает кабинеты.</p>
+    <p class="authnote">Это авторская разработка, задуманная как вспомогательный инструмент. Мы рассчитываем, что пользователь владеет нормативной базой и понимает, откуда берутся цифры: калькулятор ускоряет расчёт, но не заменяет профессионального суждения. Пожалуйста, сверяйте результаты с нормативами и при необходимости проверяйте их вручную: формулы и ссылки на нормы для этого приведены на страницах расчёта и в отчёте.</p>
     <div class="params ptype">
       <label for="ptype">Тип школы <select id="ptype"><option value="general">Общеобразовательная школа</option><option value="minor">Школа с уйгурским, узбекским или таджикским языком обучения</option><option value="spec">Специализированная организация образования (в т.ч. «Білім инновация-лицеи»)</option><option value="physmat">Физико-математическая школа</option><option value="evening">Вечерняя школа (очная форма)</option><option value="sport">Спортивная школа-интернат (олимпийский резерв)</option><option value="music">Музыкальная школа-интернат, школа искусств (музыка, хореография)</option><option value="oop">Школа для детей с ООП</option></select></label>
       <label for="ocat" id="ocat-w" hidden>Категория детей <select id="ocat"></select></label>
@@ -757,17 +759,17 @@ const AREA_GROUPS = [
   ['С', 'Санузлы (приложение Е)']
 ];
 function areaRule(key, id, cap, sg, pc){
-  const room = {g: key === 'primary' ? 'У-КНШ' : 'У-КОШ/КСШ', seats: cap, norm: 2.5};
-  if (id === 'p-gym') return {g: 'О-СЗ', fix: 162, note: 'зал начальной школы 9×18 м; количество и площадь — по заданию на проектирование'};
-  if (id === 'm-gym') return {g: 'О-СЗ', fix: 648, note: 'зал 36×18 м; количество и площадь — по заданию на проектирование'};
+  const room = {g: key === 'primary' ? 'У-КНШ' : 'У-КОШ/КСШ', seats: cap, norm: 2.5, note: key === 'primary' ? 'табл. Б.1' : 'табл. Б.2, Б.3'};
+  if (id === 'p-gym') return {g: 'О-СЗ', fix: 162, note: 'зал начальной школы 9×18 м: размер принят автором, в СП не задан; количество — по заданию', flag: true};
+  if (id === 'm-gym') return {g: 'О-СЗ', fix: 648, note: 'табл. Б.10: зал 36×18 м, 648 м²; количество — по заданию на проектирование'};
   if (id === 'm-tech') return {g: 'У-ТМ', fix: 60, note: 'комплексная мастерская 60 м²'};
   if (/^[pm]-(digital|info)$/.test(id)){ const w = +pc || 4; return {g: 'У-СК', seats: sg, norm: w, lab: 18, labPer: 2, note: (w === 3.5 ? '' : 'приказ ҚР ДСМ-79, гл. 2, п. 4: ') + (w === 3.5 ? 'принятое значение на рабочее место' : w === 2.5 ? 'ноутбуки, планшетные ПК' : w === 6 ? 'мониторы на ЭЛТ, рядное расположение' : 'плоские мониторы') + (w === 3.5 ? '' : ', на рабочее место')}; }
-  if (/^[pm]-foreign$/.test(id) || /^x-(stem|robo|bio)$/.test(id)) return {g: 'У-СК', seats: sg, norm: 3.5};
-  if (/^m-(nat|phys|chem)$/.test(id)) return {g: 'У-СК', fix: 87.5, lab: 18, note: 'п. 4.4.2.1: 3,5 м² × 25 мест'};
-  if (id === 'm-nvp') return {g: 'У-СК', seats: sg, norm: 2.5, lab: 18};
+  if (/^[pm]-foreign$/.test(id) || /^x-(stem|robo|bio)$/.test(id)) return /^x-/.test(id) ? {g: 'У-СК', seats: sg, norm: 3.5, flag: true, note: 'в СП нет, принято автором, как для кабинета иностранного языка'} : {g: 'У-СК', seats: sg, norm: 3.5, note: 'табл. Б.4'};
+  if (/^m-(nat|phys|chem)$/.test(id)) return {g: 'У-СК', fix: 87.5, lab: 18, note: 'табл. Б.4: лаборатория 3,5 м² × 25 мест'};
+  if (id === 'm-nvp') return {g: 'У-СК', seats: sg, norm: 2.5, lab: 18, note: 'табл. Б.4'};
   if (/^(p-(lang|math|nat|music|tech|self)|m-(lang|math|social|music|self|elect))$/.test(id)) return room;
-  if (id === 'mu-ind' || id === 'mu-piano') return {g: 'У-СК', fix: 12, flag: true};
-  return Object.assign({}, room, {g: 'У-СК', flag: true});
+  if (id === 'mu-ind' || id === 'mu-piano') return {g: 'У-СК', fix: 12, flag: true, note: 'в СП не задано, принято автором'};
+  return Object.assign({}, room, {g: 'У-СК', flag: true, note: 'в СП не задано, принято автором: как для класса'});
 }
 function calcArea(S0, R, W){
   const cap = clampCap(S0.cap), A0 = S0.ar, ov = A0.ov || {}, items = [];
@@ -777,8 +779,8 @@ function calcArea(S0, R, W){
     const q = v.qty != null ? v.qty : qty, e = v.each != null ? v.each : each;
     items.push(Object.assign({key, g, name, q, e, aq: qty, ae: each, total: q * e, mod: v.qty != null || v.each != null}, o));
   };
-  if (R.primary.homeCount > 0) add('home', 'У-КНШ', 'Классные кабинеты 1–4 классов', R.primary.homeCount, 2.5 * cap, {note: `2,5 м² × ${cap} мест`});
-  if (R.primary.prep > 0) add('prep', 'У-КНШ', 'Классные кабинеты подготовительных классов (0 ступень)', R.primary.prep, 2.5 * cap, {note: `2,5 м² × ${cap} мест`});
+  if (R.primary.homeCount > 0) add('home', 'У-КНШ', 'Классные кабинеты 1–4 классов', R.primary.homeCount, 2.5 * cap, {note: `табл. Б.1: 2,5 м² × ${cap} мест`});
+  if (R.primary.prep > 0) add('prep', 'У-КНШ', 'Классные кабинеты подготовительных классов (0 ступень)', R.primary.prep, 2.5 * cap, {note: `табл. Б.1 (предшкольные классы): 2,5 м² × ${cap} мест`});
   const c1 = parOf(S0).reduce((a, o, i) => a + (P.grades[i] === 1 && GR.primary.includes(1) ? o.c : 0), 0);
   const slN = (A0.sleep0 ? R.primary.prep : 0) + (A0.sleep1 ? c1 : 0);
   if (slN > 0) add('sleep', 'У-КНШ', 'Спальня-игровая ' + slName(A0), slN, 2.5 * cap, {note: 'п. 4.4.2.2: 2,5 м² на ученика; необходимость — по заданию на проектирование'});
@@ -794,40 +796,40 @@ function calcArea(S0, R, W){
       }
       const u = areaRule(key, r.id, cap, Math.max(1, Math.round(+A0.sub) || 13), A0.pc), each = u.fix || u.seats * u.norm;
       add(key + ':' + r.id, u.g, r.name + (key === 'primary' ? ' (1–4 кл.)' : ''), r.n, each, {flag: !!u.flag, note: u.fix ? (u.note || 'по заданию') : `${fmt0(u.norm)} м² × ${u.seats} мест` + (u.note ? ' (' + u.note + ')' : '')});
-      if (u.lab) add(key + ':' + r.id + ':lab', 'У-СК', 'Лаборантская: ' + r.name.replace(/^Каб\.\s*/i, ''), u.labPer ? Math.ceil(r.n / u.labPer) : 1, u.lab, {note: u.labPer ? 'табл. Б.4: 18 м², одна на 2 кабинета информатики' : '18 м² на предмет'});
+      if (u.lab) add(key + ':' + r.id + ':lab', 'У-СК', 'Лаборантская: ' + r.name.replace(/^Каб\.\s*/i, ''), u.labPer ? Math.ceil(r.n / u.labPer) : 1, u.lab, {note: u.labPer ? 'табл. Б.4: 18 м², одна на 2 кабинета информатики' : 'табл. Б.4: 18 м² на предмет'});
     }
   }
   const stu = W.stuAll, gyms = W.gyms;
-  if (pGym(R)) add('gymP', 'О-СЗ', 'Спортивный зал начальной школы', 1, 162, {note: 'зал 9×18 м; количество и площадь — по заданию на проектирование'});
-  add('rec', 'О-РЦ', 'Рекреации', 1, (+A0.rec || 0) * stu, {note: `${fmt0(A0.rec)} м² × ${stu} уч. (не более 1,5)`});
+  if (pGym(R)) add('gymP', 'О-СЗ', 'Спортивный зал начальной школы', 1, 162, {flag: true, note: 'зал 9×18 м: размер принят автором, в СП не задан; количество — по заданию'});
+  add('rec', 'О-РЦ', 'Рекреации', 1, (+A0.rec || 0) * stu, {note: `табл. Б.5: ${fmt0(A0.rec)} м² × ${stu} уч. (не более 1,5)`});
   const lt = +A0.lib || (stu <= 400 ? 1 : stu <= 800 ? 2 : stu <= 1200 ? 3 : 4), LIB = [110, 120, 170, 240];
   add('lib', 'У-ЦИБ', `Библиотека (ЦИБ, тип ${lt})`, 1, LIB[lt - 1], {note: 'табл. Б.7'});
-  add('vest', 'У-ВАМ', 'Вестибюль', 1, (+A0.vest || 0) * stu, {note: `${fmt0(A0.vest)} м² × ${stu} уч. (0,3–0,6)`});
+  add('vest', 'У-ВАМ', 'Вестибюль', 1, (+A0.vest || 0) * stu, {note: `табл. Б.8: ${fmt0(A0.vest)} м² × ${stu} уч. (0,3–0,6)`});
   for (const [k, lb] of [['primary', 'начальной школы (1–4 кл.)'], ['main', 'средней и старшей школы']]){
     if (!GR[k].length) continue;
     const su = stuOf(S0, k);
-    add('ward-' + k, 'У-ВАМ', 'Гардероб ' + lb, 1, (+A0.ward || 0) * su, {note: `${fmt0(A0.ward)} м² × ${su} уч. (0,15–0,3)`});
+    add('ward-' + k, 'У-ВАМ', 'Гардероб ' + lb, 1, (+A0.ward || 0) * su, {note: `табл. Б.8: ${fmt0(A0.ward)} м² × ${su} уч. (0,15–0,3)`});
   }
-  add('dir', 'У-ВАМ', 'Кабинет директора и приёмная', 1, 44, {note: '32 + 12'});
-  add('zav', 'У-ВАМ', 'Кабинет завучей', 1, par >= 2 ? 30 : 15, {note: par >= 2 ? '2 × 15' : '15'});
-  add('buh', 'У-ВАМ', 'Бухгалтерия', 1, 12, {});
-  add('met', 'У-ВАМ', 'Методический кабинет (учительская)', 1, par <= 1 ? 45 : par === 2 ? 58 : par === 3 ? 80 : 100, {note: `по числу параллелей (${par})`});
-  add('doc', 'У-ВАМ', 'Кабинет врача', 1, 18, {});
-  add('proc', 'У-ВАМ', 'Процедурная', 1, 14, {});
-  add('psy', 'У-ВАМ', 'Кабинет психолога и логопеда', 1, 20, {});
-  add('hoz', 'У-ВАМ', 'Кабинет заведующего хозяйством', 1, 12, {});
-  add('tech', 'У-ВАМ', 'Комната техперсонала', 1, 15, {});
-  add('sec', 'У-ВАМ', 'Помещение охраны', 1, par >= 3 ? 20 : 15, {});
-  add('radio', 'У-ВАМ', 'Радиоузел', 1, 9, {});
+  add('dir', 'У-ВАМ', 'Кабинет директора и приёмная', 1, 44, {note: 'табл. Б.8: 32 + 12'});
+  add('zav', 'У-ВАМ', 'Кабинет завучей', 1, par >= 2 ? 30 : 15, {note: par >= 2 ? 'табл. Б.8: 2 × 15' : 'табл. Б.8: 15'});
+  add('buh', 'У-ВАМ', 'Бухгалтерия', 1, 12, {note: 'табл. Б.8'});
+  add('met', 'У-ВАМ', 'Методический кабинет (учительская)', 1, par <= 1 ? 45 : par === 2 ? 58 : par === 3 ? 80 : 100, {note: `табл. Б.8, по числу параллелей (${par})`});
+  add('doc', 'У-ВАМ', 'Кабинет врача', 1, 18, {note: 'табл. Б.8'});
+  add('proc', 'У-ВАМ', 'Процедурная', 1, 14, {note: 'табл. Б.8'});
+  add('psy', 'У-ВАМ', 'Кабинет психолога и логопеда', 1, 20, {note: 'табл. Б.8'});
+  add('hoz', 'У-ВАМ', 'Кабинет заведующего хозяйством', 1, 12, {note: 'табл. Б.8'});
+  add('tech', 'У-ВАМ', 'Комната техперсонала', 1, 15, {note: 'табл. Б.8'});
+  add('sec', 'У-ВАМ', 'Помещение охраны', 1, par >= 3 ? 20 : 15, {note: 'табл. Б.8'});
+  add('radio', 'У-ВАМ', 'Радиоузел', 1, 9, {note: 'табл. Б.5'});
   if (A0.hall){
-    add('hall', 'О-ЗЗ', 'Зрительный зал', 1, (+A0.hallK || 0) * W.seats, {note: `${fmt0(A0.hallK)} м² × ${W.seats} мест (без подготовительных классов; ${W.hallKids} детей = ${fmt0(A0.hallPct)}% учащихся, ${W.hallSets} класс-комплектов по ${cap} + ${fmt0(A0.esc)} сопровождающих на каждый)`});
-    add('stage', 'О-ЗЗ', 'Эстрада', 1, 30, {flag: true, note: 'от 30 до 70, по заданию'});
-    add('hstore', 'О-ЗЗ', 'Кладовая инвентарная', 1, 14, {flag: true, note: 'от 14 до 25'});
-    add('hart', 'О-ЗЗ', 'Артистическая уборная', 1, 14, {flag: true, note: 'от 14 до 20'});
+    add('hall', 'О-ЗЗ', 'Зрительный зал', 1, (+A0.hallK || 0) * W.seats, {note: `табл. Б.9 (0,7–0,9 м² на место): ${fmt0(A0.hallK)} м² × ${W.seats} мест (без подготовительных классов; ${W.hallKids} детей = ${fmt0(A0.hallPct)}% учащихся, ${W.hallSets} класс-комплектов по ${cap} + ${fmt0(A0.esc)} сопровождающих на каждый)`});
+    add('stage', 'О-ЗЗ', 'Эстрада', 1, 30, {flag: true, note: 'табл. Б.9: от 30 до 70; принят минимум, уточняется заданием'});
+    add('hstore', 'О-ЗЗ', 'Кладовая инвентарная', 1, 14, {flag: true, note: 'табл. Б.9: от 14 до 25; принят минимум'});
+    add('hart', 'О-ЗЗ', 'Артистическая уборная', 1, 14, {flag: true, note: 'табл. Б.9: от 14 до 20; принят минимум'});
   }
   if (gyms > 0){
-    add('chg', 'О-СЗ', 'Раздевальные, включая уборные и душевые', gyms, 60, {note: '55–60 м² на зал'});
-    add('cln', 'О-СЗ', 'Помещение уборочного инвентаря', gyms, 8, {});
+    add('chg', 'О-СЗ', 'Раздевальные, включая уборные и душевые', gyms, 60, {note: 'табл. Б.11: 55–60 м² на зал, принято 60'});
+    add('cln', 'О-СЗ', 'Помещение уборочного инвентаря', gyms, 8, {note: 'табл. Б.11'});
   }
   if (A0.canteen){
     const col = cls <= 12 ? 0 : cls <= 24 ? 1 : 2;
@@ -1205,13 +1207,13 @@ function wcHTML(){
 function renderWC(W){
   const b = $('#wc-body', panel); if (b) b.innerHTML = wcTable(W);
   const h = $('[data-wchint]', panel);
-  if (h) h.textContent = `Всего ${nf.format(W.stuAll)} учащихся, из них девочек ${nf.format(W.girls)}. Санузлов в начальной школе: ${W.blocks} (по одному на группу классов: 1 классы — по ${S.wc.g1}, 2–4 — по ${S.wc.g24}). Кабины личной гигиены: ${W.hy}. Кабины санузлов не менее 0,8×1 м, проходы 1,5 м (2,0 м при писсуарах), п. 4.4.3.9. Санузлы 5–11 классов можно выносить из учебных секций, п. 4.4.1.9.`;
+  if (h) h.textContent = `Всего ${nf.format(W.stuAll)} учащихся, из них девочек ${nf.format(W.girls)}. Санузлов в начальной школе: ${W.blocks} (по одному на группу классов: 1 классы — по ${S.wc.g1}, 2–4 — по ${S.wc.g24}). Кабины личной гигиены: ${W.hy}. Кабины санузлов не менее 0,8×1 м, проходы 1,5 м (2,0 м при писсуарах), п. 4.4.3.9. Санузлы 5–11 классов можно выносить из учебных секций, п. 4.4.1.9. Принято автором (в СП не задано): санузлы персонала (женский и мужской, плюс кабина личной гигиены), санузлы при зрительном зале (1 прибор на 30 мест) и при спортзалах (по 2 на зал: унитаз, умывальник, 2 душевые сетки).`;
 }
 function areaTable(A, edit){
   const inp = (key, f, v) => edit ? `<input type="number" min="0" step="any" inputmode="decimal" value="${fmt0(v).replace(',', '.')}" data-act="ar-ov" data-key="${esc(key)}" data-f="${f}">` : fmt(v);
   const body = A.groups.map(g => `<tr class="gh"><td colspan="4">${esc(g.id)}. ${esc(g.label)}</td><td>${fmt(g.sum)}</td></tr>` +
     g.items.map(o => o.custom && edit ? `<tr><td class="tl wrap"><input class="cn-in" type="text" value="${esc(o.name)}" data-act="ar-c" data-id="${esc(o.custom)}" data-f="name" aria-label="Название помещения"><select data-act="ar-c" data-id="${esc(o.custom)}" data-f="g" aria-label="Группа">${AREA_GROUPS.map(([id, lb]) => `<option value="${esc(id)}"${o.g === id ? ' selected' : ''}>${esc(id)}</option>`).join('')}</select></td><td class="nt">${esc(o.note)} <button class="btn" type="button" data-act="ar-cdel" data-id="${esc(o.custom)}">Удалить</button></td>
-      <td><input type="number" min="0" step="any" inputmode="decimal" value="${o.q}" data-act="ar-c" data-id="${esc(o.custom)}" data-f="qty"></td><td><input type="number" min="0" step="any" inputmode="decimal" value="${o.e}" data-act="ar-c" data-id="${esc(o.custom)}" data-f="each"></td><td>${fmt(o.total)}</td></tr>` : `<tr><td class="tl wrap">${esc(o.name)}${o.flag ? '<span class="sb">норма не задана СП</span>' : ''}${o.mod ? '<span class="sb">изменено</span>' : ''}</td><td class="nt">${esc(o.note || '')}</td>
+      <td><input type="number" min="0" step="any" inputmode="decimal" value="${o.q}" data-act="ar-c" data-id="${esc(o.custom)}" data-f="qty"></td><td><input type="number" min="0" step="any" inputmode="decimal" value="${o.e}" data-act="ar-c" data-id="${esc(o.custom)}" data-f="each"></td><td>${fmt(o.total)}</td></tr>` : `<tr><td class="tl wrap">${esc(o.name)}${o.flag ? '<span class="sb">принято автором</span>' : ''}${o.mod ? '<span class="sb">изменено</span>' : ''}</td><td class="nt">${esc(o.note || '')}</td>
       <td>${o.fixed ? fmt(o.q) : inp(o.key, 'qty', o.q)}</td><td>${o.fixed ? fmt(o.e) : inp(o.key, 'each', o.e)}</td><td>${fmt(o.total)}</td></tr>`).join('')).join('');
   return `<table class="${edit ? 'kt ' : ''}art"><thead><tr><th>Помещение</th><th>Норма</th><th>Количество</th><th>Площадь одного, м²</th><th>Всего, м²</th></tr></thead><tbody>${body}</tbody>
     <tfoot><tr class="tt"><td class="tl" colspan="4">Итого площадь помещений</td><td>${fmt(A.total)}</td></tr></tfoot></table>`;
